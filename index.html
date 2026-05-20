@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cornell Notes Link for 26SLA Seminar</title>
+    <!-- Tailwind CSS (安定版) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+        .serif-title {
+            font-family: 'Playfair Display', 'Noto Sans JP', serif;
+        }
+        /* アクティブリコール用（目隠しグラスモーフィズム効果） */
+        .recall-blurred {
+            filter: blur(8px);
+            background-color: rgba(241, 245, 249, 0.8);
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .recall-blurred:hover {
+            background-color: rgba(219, 234, 254, 0.5);
+            filter: blur(4px);
+        }
+        .recall-revealed {
+            filter: none !important;
+            background-color: transparent !important;
+            cursor: default;
+        }
+        /* ヒートマップ（草）用のアニメーション */
+        .heatmap-cell {
+            transition: transform 0.2s;
+        }
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- ========================================== -->
+    <!-- 1. セキュリティロック画面 (パスワード入力) -->
+    <!-- ========================================== -->
+    <div id="lockScreen" class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl shadow-2xl p-8 border border-slate-100 text-center relative overflow-hidden">
+            <!-- デコレーション用グラデーション背景 -->
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-blue-50 rounded-full blur-2xl opacity-60"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-amber-50 rounded-full blur-2xl opacity-60"></div>
+
+            <div class="relative z-10 space-y-6">
+                <!-- 白鳥（Swan）特製SVGロゴマーク -->
+                <div class="w-24 h-24 bg-gradient-to-tr from-sky-50 to-blue-50 border border-blue-100 rounded-full flex items-center justify-center mx-auto shadow-sm">
+                    <svg class="w-16 h-16 text-blue-600" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M25 75C25 75 35 80 50 80C65 80 80 70 85 55C90 40 82 25 75 25C68 25 65 32 65 40C65 48 58 55 50 55C42 55 35 62 30 68C25 74 25 75 25 75Z" fill="currentColor"/>
+                        <path d="M75 25C78 21 84 18 88 21C92 24 88 31 82 31C76 31 75 25 75 25Z" fill="#f59e0b"/> <!-- ゴールドのクチバシ -->
+                        <circle cx="73" cy="28" r="2.5" fill="#0f172a"/> <!-- 白鳥の瞳 -->
+                        <path d="M42 63C50 62 58 65 62 72C54 74 46 74 38 72C39 68 40 64 42 63Z" fill="#ffffff" opacity="0.9"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <h1 class="serif-title text-2xl font-black text-slate-900 tracking-tight leading-snug">
+                        Cornell Notes Link<br>
+                        <span class="text-blue-600 text-lg">for 26SLA Seminar</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-2">セミナー受講生・指導者向け学習管理プラットフォーム</p>
+                </div>
+
+                <div class="space-y-3">
+                    <label class="block text-left text-xs font-bold text-slate-500 uppercase tracking-wider pl-1">アクセス認証コード</label>
+                    <input type="password" id="pwInput" placeholder="合言葉キーを入力してください" 
+                           class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white text-center text-lg font-mono tracking-widest py-3.5 px-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all">
+                    <p id="pwError" class="text-xs text-rose-500 font-semibold hidden flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-circle-exclamation"></i> キーコードが異なります。再度ご確認ください。
+                    </p>
+                </div>
+
+                <button onclick="handleAccessSubmit()" class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-slate-900/10 hover:shadow-blue-600/10 transition-all transform active:scale-[0.98]">
+                    プラットフォームを開く
+                </button>
+                
+                <p class="text-[10px] text-slate-400">※学生用合言葉: <code class="bg-slate-100 px-1 py-0.5 rounded text-blue-600 font-mono">cornell2026</code> / 先生用: <code class="bg-slate-100 px-1 py-0.5 rounded text-amber-600 font-mono">teacher999</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. アプリ本体メイン画面 (認証通過後に表示) -->
+    <!-- ========================================== -->
+    <div id="appContainer" class="hidden flex-grow flex flex-col justify-between">
+        
+        <!-- ヘッダーエリア -->
+        <header class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+                <!-- ロゴ部分 -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-sky-50 to-blue-50 border border-blue-100 rounded-xl flex items-center justify-center text-blue-600 shadow-xs">
+                        <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M25 75C25 75 35 80 50 80C65 80 80 70 85 55C90 40 82 25 75 25C68 25 65 32 65 40C65 48 58 55 50 55C42 55 35 62 30 68C25 74 25 75 25 75Z" fill="currentColor"/>
+                            <path d="M75 25C78 21 84 18 88 21C92 24 88 31 82 31C76 31 75 25 75 25Z" fill="#f59e0b"/>
+                            <circle cx="73" cy="28" r="2.5" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="serif-title text-base font-black text-slate-900 leading-tight">Cornell Notes Link</h1>
+                        <p class="text-[10px] text-blue-600 font-bold tracking-wider uppercase">for 26SLA Seminar</p>
+                    </div>
+                </div>
+
+                <!-- モード切替タブボタン -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/50">
+                    <button id="tabStudent" onclick="switchToStudentView()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-white text-slate-900 shadow-xs">
+                        <i class="fa-solid fa-pen-nib text-blue-500"></i>
+                        学習者エディタ
+                    </button>
+                    <button id="tabTeacher" onclick="trySwitchToTeacherView()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 text-slate-500 hover:text-slate-900">
+                        <i class="fa-solid fa-chart-line text-slate-400"></i>
+                        指導者ダッシュボード
+                        <span id="badgeCount" class="bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold ml-1">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+            
+            <!-- ========================================== -->
+            <!-- 3. 【学習者エディタビュー】 -->
+            <!-- ========================================== -->
+            <div id="studentView" class="space-y-6">
+                <!-- 受講生メタデータ (所属クラス項目は除外、日付は自動生成表示) -->
+                <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 grid grid-cols-1 md:grid-cols-4 gap-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-slate-50 to-transparent rounded-full pointer-events-none"></div>
+                    <div>
+                        <label class="block text-[10px] font-black tracking-wider text-slate-400 uppercase mb-2">① 講義テーマ / トピック名</label>
+                        <input type="text" id="topicInput" placeholder="例: 近代文学とアイデンティティ" 
+                               class="w-full text-base font-bold text-slate-950 border-b-2 border-slate-100 focus:border-blue-500 focus:outline-none pb-1.5 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black tracking-wider text-slate-400 uppercase mb-2">② 学籍番号 (半角英数)</label>
+                        <input type="text" id="studentIdInput" oninput="handleStudentIdInput()" placeholder="例: 26SLA-042" 
+                               class="w-full text-base font-medium text-slate-700 border-b-2 border-slate-100 focus:border-blue-500 focus:outline-none pb-1.5 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black tracking-wider text-slate-400 uppercase mb-2">③ 氏名</label>
+                        <input type="text" id="studentNameInput" placeholder="例: 渡辺 結衣" 
+                               class="w-full text-base font-medium text-slate-700 border-b-2 border-slate-100 focus:border-blue-500 focus:outline-none pb-1.5 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black tracking-wider text-slate-400 uppercase mb-2">④ 日付 (システム自動設定)</label>
+                        <div class="flex items-center gap-2 text-slate-800 font-bold border-b-2 border-slate-100 pb-1.5">
+                            <i class="fa-solid fa-calendar-day text-blue-500"></i>
+                            <span id="autoDateLabel">取得中...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ページ切り替えコントロール (最大3ページ) -->
+                <div class="flex justify-between items-center bg-white p-3 rounded-2xl border border-slate-100 shadow-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-slate-400 uppercase">エディタページ:</span>
+                        <div class="inline-flex rounded-lg p-1 bg-slate-100 border border-slate-200/50">
+                            <button onclick="switchEditorPage(0)" id="btnPage0" class="px-4 py-2 text-xs font-bold rounded-md bg-white text-slate-900 shadow-xs transition-all">
+                                1ページ目 (開始)
+                            </button>
+                            <button onclick="switchEditorPage(1)" id="btnPage1" class="px-4 py-2 text-xs font-bold rounded-md text-slate-500 hover:text-slate-900 transition-all">
+                                2ページ目
+                            </button>
+                            <button onclick="switchEditorPage(2)" id="btnPage2" class="px-4 py-2 text-xs font-bold rounded-md text-slate-500 hover:text-slate-900 transition-all">
+                                3ページ目 (最終)
+                            </button>
+                        </div>
+                    </div>
+                    <div id="pageBadge" class="bg-blue-50 text-blue-600 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-blue-100">
+                        1 / 3 ページ目を編集中
+                    </div>
+                </div>
+
+                <!-- エディタ操作バー -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-slate-400 uppercase">学習支援ツール:</span>
+                        <!-- 目隠しスイッチ -->
+                        <button onclick="toggleActiveRecall()" id="recallToggleBtn" class="flex items-center gap-2 bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                            <i class="fa-solid fa-eye-slash"></i>
+                            <span>暗記目隠しモード: OFF</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="clearEditor()" class="text-xs text-slate-500 hover:text-rose-600 font-bold px-3 py-2 rounded-lg transition-colors">
+                            現在のページをクリア
+                        </button>
+                        <button onclick="handleNoteSubmit()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-6 py-3 rounded-xl shadow-md shadow-blue-600/15 hover:shadow-blue-600/30 transition-all transform active:scale-95">
+                            <i class="fa-solid fa-paper-plane mr-2"></i>ノート(全ページ分)を提出する
+                        </button>
+                    </div>
+                </div>
+
+                <!-- A4サイズの比率をシミュレートしたコーネル式３領域ワークスペース -->
+                <div class="bg-white rounded-[32px] shadow-sm border border-slate-200/80 overflow-hidden flex flex-col min-h-[600px] transition-all">
+                    <!-- 上部：キーワード(左) と ノート詳細(右) -->
+                    <div class="flex flex-1 flex-col md:flex-row border-b-2 border-slate-200 min-h-[450px]">
+                        
+                        <!-- 左：キーワード領域 (Cues) - 28%幅 -->
+                        <div class="w-full md:w-[28%] bg-slate-50/50 p-6 border-b-2 md:border-b-0 md:border-r-2 border-slate-200 flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                                    <span class="text-xs font-black tracking-wider text-slate-400 uppercase flex items-center gap-2">
+                                        <i class="fa-solid fa-key text-blue-500"></i>
+                                        1. キーワード / 質問
+                                    </span>
+                                </div>
+                                <div class="relative flex-1 flex flex-col">
+                                    <div id="recallOverlay" class="absolute inset-0 rounded-2xl hidden z-20 transition-all"></div>
+                                    <textarea id="cuesArea" placeholder="・重要な用語や定義&#10;・講義中の疑問や問いかけ&#10;&#10;（ページごとに違うメモを入力できます）" 
+                                              class="w-full h-[320px] bg-transparent resize-none border-0 text-sm leading-relaxed text-slate-900 focus:outline-none focus:ring-0 placeholder-slate-400 font-medium"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右：ノート本文領域 (Details) - 72%幅 -->
+                        <div class="w-full md:w-[72%] p-6 flex flex-col justify-between bg-white">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                    <span class="text-xs font-black tracking-wider text-slate-400 uppercase flex items-center gap-2">
+                                        <i class="fa-solid fa-list-ul text-amber-500"></i>
+                                        2. 講義ノート詳細
+                                    </span>
+                                    <span id="charCountLabel" class="text-[10px] text-slate-400 font-mono">文字数: 0字</span>
+                                </div>
+                                <textarea id="bodyArea" oninput="updateCharCount()" placeholder="授業内容、板書、重要スライドの要点をここに書き留めます。&#10;&#10;（1ページ目が埋まったら上のタブで2、3ページ目を開いてください）" 
+                                          class="w-full h-[320px] bg-transparent resize-none border-0 text-sm leading-loose text-slate-800 focus:outline-none focus:ring-0 placeholder-slate-400" style="background-image: linear-gradient(#f1f5f9 1px, transparent 1px); bg-local; background-size: 100% 2.2rem; line-height: 2.2rem;"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- 下部：まとめ（要約）領域 - 全幅 -->
+                    <div class="p-6 bg-slate-50/70">
+                        <div class="flex items-center justify-between border-b border-slate-200/60 pb-2 mb-3">
+                            <span class="text-xs font-black tracking-wider text-slate-400 uppercase flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i>
+                                3. 本文のまとめ / 要約
+                            </span>
+                        </div>
+                        <textarea id="summaryArea" placeholder="講義全体の最重要ポイントを2〜3行で要約して記述します。" 
+                                  class="w-full h-20 bg-transparent resize-none border-0 text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-0 placeholder-slate-400 font-medium"></textarea>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- 【学生用：マイ・学習ポートフォリオ】 -->
+                <!-- ========================================== -->
+                <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-100 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-md">
+                                <i class="fa-solid fa-id-card-clip"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-black text-slate-900">マイ・学習ポートフォリオ</h3>
+                                <p class="text-[10px] text-slate-400">学籍番号に基づいたこれまでの提出履歴・蓄積データです。</p>
+                            </div>
+                        </div>
+                        <div id="studentPortfolioBadge" class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-lg">
+                            履歴: 未検索
+                        </div>
+                    </div>
+
+                    <!-- 検索・未入力時のプレースホルダー -->
+                    <div id="portfolioPlaceholder" class="text-center py-10 text-slate-400 space-y-2">
+                        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-200"></i>
+                        <p class="text-xs font-semibold">上の学籍番号欄に入力すると、自動で提出履歴ポートフォリオが展開されます。</p>
+                    </div>
+
+                    <!-- ポートフォリオ一覧 (動的描画) -->
+                    <div id="portfolioContent" class="hidden space-y-6">
+                        <!-- 進捗ステータスバー -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <span class="block text-[9px] text-slate-400 font-bold uppercase">通算提出回数</span>
+                                <span id="portfolioCount" class="text-2xl font-black text-slate-900">0回</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <span class="block text-[9px] text-slate-400 font-bold uppercase">合計学習文字数</span>
+                                <span id="portfolioChars" class="text-2xl font-black text-slate-900">0字</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                <span class="block text-[9px] text-slate-400 font-bold uppercase">最終提出時間</span>
+                                <span id="portfolioLastDate" class="text-xs font-bold text-slate-900 block mt-1.5">-</span>
+                            </div>
+                        </div>
+
+                        <!-- 履歴カードグリッド -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider">提出済みノート履歴一覧</h4>
+                            <div id="portfolioCardList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- JSでカードを差し込み -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 4. 【指導者ダッシュボードビュー】 -->
+            <!-- ========================================== -->
+            <div id="teacherView" class="hidden space-y-8">
+                
+                <!-- 統計ハイライト指標カード -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- カード1 -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs relative overflow-hidden">
+                        <div class="absolute -top-6 -right-6 w-20 h-20 bg-blue-50 rounded-full blur-xl"></div>
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <h4 class="text-[10px] font-black tracking-wider text-slate-400 uppercase">総ノート提出数</h4>
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm"><i class="fa-solid fa-envelope-open-text"></i></div>
+                        </div>
+                        <div class="flex items-baseline gap-2 relative z-10">
+                            <span id="statTotalCount" class="text-4xl font-extrabold text-slate-900">0</span>
+                            <span class="text-xs text-slate-400">ファイル</span>
+                        </div>
+                    </div>
+                    <!-- カード2 -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs relative overflow-hidden">
+                        <div class="absolute -top-6 -right-6 w-20 h-20 bg-emerald-50 rounded-full blur-xl"></div>
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <h4 class="text-[10px] font-black tracking-wider text-slate-400 uppercase">ユニーク受講生数</h4>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-users"></i></div>
+                        </div>
+                        <div class="flex items-baseline gap-2 relative z-10">
+                            <span id="statUniqueUsers" class="text-4xl font-extrabold text-slate-900">0</span>
+                            <span class="text-xs text-slate-400">名</span>
+                        </div>
+                    </div>
+                    <!-- カード3 -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs relative overflow-hidden">
+                        <div class="absolute -top-6 -right-6 w-20 h-20 bg-violet-50 rounded-full blur-xl"></div>
+                        <div class="flex justify-between items-center mb-4 relative z-10">
+                            <h4 class="text-[10px] font-black tracking-wider text-slate-400 uppercase">平均ノートボリューム</h4>
+                            <div class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm"><i class="fa-solid fa-file-signature"></i></div>
+                        </div>
+                        <div class="flex items-baseline gap-2 relative z-10">
+                            <span id="statAvgChars" class="text-4xl font-extrabold text-slate-900">0</span>
+                            <span class="text-xs text-slate-400">文字 / 件</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 【教師用：クラス提出ポートフォリオ（学習熱量ヒートマップ）】 -->
+                <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-xs space-y-4">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">クラス提出ヒートマップ (過去30日間)</h3>
+                        <p class="text-xs text-slate-400">提出頻度を熱量ごとにグリーンで可視化したものです（色が濃いほど提出件数が多い）。</p>
+                    </div>
+                    
+                    <!-- ヒートマップ風コンテナ -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200/50">
+                        <div id="heatmapGrid" class="flex flex-wrap gap-2 flex-grow">
+                            <!-- 30日分セルがJSで流し込まれます -->
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold mb-1">
+                                <span>提出少</span>
+                                <span class="w-3.5 h-3.5 bg-slate-200 rounded"></span>
+                                <span class="w-3.5 h-3.5 bg-emerald-200 rounded"></span>
+                                <span class="w-3.5 h-3.5 bg-emerald-400 rounded"></span>
+                                <span class="w-3.5 h-3.5 bg-emerald-600 rounded"></span>
+                                <span>提出多</span>
+                            </div>
+                            <span class="text-[9px] text-slate-400 font-medium block">毎日リアルタイムアップデート</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 管理・データ出力・削除操作 -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-1 text-center md:text-left">
+                        <h3 class="text-sm font-extrabold text-slate-900">提出ログの一括書き出し</h3>
+                        <p class="text-xs text-slate-400">蓄積された講義ノートをいつでもExcel対応CSV、またはJSONとしてローカルに出力可能です。</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-3 rounded-xl transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-file-csv"></i> Excel対応 CSV出力
+                        </button>
+                        <button onclick="exportToJSON()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-5 py-3 rounded-xl transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-file-code"></i> JSONデータ出力
+                        </button>
+                        <button onclick="triggerResetDatabase()" class="border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold text-xs px-4 py-3 rounded-xl transition-all">
+                            システム初期化
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 提出状況台帳テーブル -->
+                <div class="bg-white rounded-[32px] border border-slate-100 shadow-xs overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50/50">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">セミナー受講生提出データ台帳</h3>
+                            <p class="text-xs text-slate-400">提出があった講義メモをリアルタイムに検索・抽出します。</p>
+                        </div>
+                        <div class="w-full sm:w-80 relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-xs">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" id="searchBar" oninput="renderNotesTable()" placeholder="氏名、学籍番号、講義テーマで絞り込み..." 
+                                   class="w-full text-xs pl-9 pr-4 py-2.5 bg-white border border-slate-200 focus:border-blue-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-slate-400 text-[10px] font-black uppercase tracking-wider bg-slate-50/30">
+                                    <th class="p-4 pl-6">提出日時</th>
+                                    <th class="p-4">学籍番号</th>
+                                    <th class="p-4">氏名</th>
+                                    <th class="p-4">講義テーマ / トピック</th>
+                                    <th class="p-4 text-center">本文文字数</th>
+                                    <th class="p-4 text-right pr-6">ノートプレビュー</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="text-xs text-slate-700 divide-y divide-slate-100">
+                                <!-- JSで動的に追加されます -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- フッター -->
+        <footer class="bg-white border-t border-slate-100 py-6 px-6 mt-12">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+                <p class="flex items-center gap-2">
+                    <span class="text-slate-900 font-bold">Cornell Notes Link for 26SLA Seminar</span>
+                    <span>|</span>
+                    <span>© 2026 SLA Management Platform</span>
+                </p>
+                <p class="flex items-center gap-4 font-semibold">
+                    <span class="flex items-center gap-1.5 text-blue-600"><i class="fa-solid fa-circle-check text-[8px]"></i> システム稼働中</span>
+                    <span class="flex items-center gap-1.5 text-slate-500"><i class="fa-solid fa-database text-[8px]"></i> 3ページ構造対応</span>
+                </p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 5. 先生ダッシュボード開閉用パスコードダイアログ -->
+    <!-- ========================================== -->
+    <div id="teacherUnlockModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-12 h-12 bg-amber-50 text-amber-500 border border-amber-100 rounded-2xl flex items-center justify-center text-lg mx-auto">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-slate-900">指導者ダッシュボードの解除</h3>
+                <p class="text-xs text-slate-400 mt-1">管理用のセキュリティキーを入力してください。</p>
+            </div>
+            <input type="password" id="teacherUnlockPw" placeholder="パスワードを入力" 
+                   class="w-full text-center text-sm font-mono bg-slate-50 border border-slate-200 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeTeacherUnlockModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl text-xs transition-colors">
+                    キャンセル
+                </button>
+                <button onclick="verifyTeacherUnlock()" class="flex-1 py-2.5 bg-slate-900 hover:bg-blue-600 text-white font-bold rounded-xl text-xs shadow-lg shadow-slate-900/10 transition-colors">
+                    認証する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 6. 学生提出ノート詳細ポップアップビューア (3ページ切り替え対応モーダル) -->
+    <!-- ========================================== -->
+    <div id="noteViewerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-100">
+            <!-- モーダルヘッダー -->
+            <div class="bg-slate-50 border-b border-slate-100 p-6 flex justify-between items-start">
+                <div>
+                    <span class="text-[9px] bg-blue-100 text-blue-700 font-black tracking-wider uppercase px-2.5 py-1 rounded-md">26SLA SEMINAR SUBMISSION VIEW</span>
+                    <h3 id="viewModalTopic" class="text-lg font-black text-slate-900 mt-2">講義テーマ名</h3>
+                    <p id="viewModalMeta" class="text-xs text-slate-400 mt-1">学籍番号: XXX | 氏名: XXX | 提出日: XXX</p>
+                </div>
+                <button onclick="closeNoteViewerModal()" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200/60 flex items-center justify-center text-slate-400 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- 3ページ切替セレクタ (閲覧用) -->
+            <div class="bg-white border-b border-slate-100 px-6 py-3 flex gap-2">
+                <button onclick="switchViewerModalPage(0)" id="modalPageTab0" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow-xs">1ページ目</button>
+                <button onclick="switchViewerModalPage(1)" id="modalPageTab1" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-900">2ページ目</button>
+                <button onclick="switchViewerModalPage(2)" id="modalPageTab2" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-900">3ページ目</button>
+            </div>
+
+            <!-- モーダルボディ (スクロール可能) -->
+            <div class="p-6 overflow-y-auto space-y-4 flex-grow bg-slate-50/30">
+                <div class="grid grid-cols-1 md:grid-cols-12 rounded-2xl border border-slate-200 overflow-hidden bg-white min-h-[300px]">
+                    <!-- 左カラム -->
+                    <div class="md:col-span-4 bg-slate-50/50 p-5 border-b md:border-b-0 md:border-r border-slate-200">
+                        <h4 class="text-xs font-black tracking-wider text-slate-400 uppercase mb-3"><i class="fa-solid fa-key text-blue-500 mr-1.5"></i> 1. キーワード / 質問</h4>
+                        <p id="viewModalCues" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-semibold"></p>
+                    </div>
+                    <!-- 右カラム -->
+                    <div class="md:col-span-8 p-5">
+                        <h4 class="text-xs font-black tracking-wider text-slate-400 uppercase mb-3"><i class="fa-solid fa-list-ul text-amber-500 mr-1.5"></i> 2. 講義ノート本文</h4>
+                        <p id="viewModalBody" class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- 下部要約 -->
+                <div class="p-5 bg-white rounded-2xl border border-slate-200">
+                    <h4 class="text-xs font-black tracking-wider text-slate-400 uppercase mb-2"><i class="fa-solid fa-wand-magic-sparkles text-violet-500 mr-1.5"></i> 3. 要約 / まとめ</h4>
+                    <p id="viewModalSummary" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-semibold italic"></p>
+                </div>
+            </div>
+            
+            <!-- モーダルフッター -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="closeNoteViewerModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all">
+                    ビューアを閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 7. アニメーション付きカスタム通知トースト -->
+    <!-- ========================================== -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-slate-900/95 text-white border border-slate-800 px-5 py-3.5 rounded-2xl shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-blue-500"></i>
+        <span id="toastMsg" class="text-xs font-bold">メッセージ</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 8. フロントエンドロジック (Vanilla JS) -->
+    <!-- ========================================== -->
+    <script>
+        // パスワード定義 (完全に無効化されないバニラ記述)
+        const PASSPORTS = {
+            student: "cornell2026",
+            teacher: "teacher999"
+        };
+
+        // 状態オブジェクト
+        let notesDatabase = [];
+        let isTeacherAuthenticated = false;
+        let isRecallModeActive = false;
+
+        // 【最大3ページ対応用エディタ構造】
+        let activePageIdx = 0; // 0=Page1, 1=Page2, 2=Page3
+        let pagesData = [
+            { cues: "", body: "", summary: "" }, // 1ページ目
+            { cues: "", body: "", summary: "" }, // 2ページ目
+            { cues: "", body: "", summary: "" }  // 3ページ目
+        ];
+
+        // 閲覧用モーダル内でのページインデックス
+        let modalActivePageIdx = 0;
+        let selectedNoteForModal = null;
+
+        // デモ用プレースホルダー初期データ (3ページ対応スキーマ)
+        const sampleNotes = [
+            {
+                id: "sample-1",
+                timestamp: "2026/05/19 10:15:33",
+                dateStr: "2026/05/19",
+                topic: "オブジェクト指向設計におけるカプセル化",
+                studentId: "26SLA-001",
+                studentName: "佐藤 健一",
+                pages: [
+                    {
+                        cues: "カプセル化とは何か？\n情報隠蔽のメリットは？",
+                        body: "■ 1. カプセル化 (Encapsulation)\nデータとメソッドを一つにまとめ、外部から保護すること。\n\n■ 2. メリット\n・内部のバグを局所化できる\n・外部から不用意に直接上書きされるのを防ぐ。",
+                        summary: "カプセル化とはデータ隠蔽とAPIによる安全なアクセス設計手法。"
+                    },
+                    {
+                        cues: "Getter/Setterはなぜ必要？",
+                        body: "■ 3. アクセサメソッドの使用理由\n直値を隠し、読み書きの際に関数処理（バリデーション等）を挟めるようにするため。",
+                        summary: "安全な値のチェックとカプセル化のルール。"
+                    },
+                    {
+                        cues: "",
+                        body: "",
+                        summary: ""
+                    }
+                ]
+            },
+            {
+                id: "sample-2",
+                timestamp: "2026/05/20 11:32:04",
+                dateStr: "2026/05/20",
+                topic: "光合成のプロセスとチラコイド膜の反応",
+                studentId: "26SLA-012",
+                studentName: "田中 明子",
+                pages: [
+                    {
+                        cues: "光合成はどこで行われる？\n明反応とは？",
+                        body: "■ 1. 明反応 (チラコイド)\n光エネルギーを用いて水(H2O)を分解、酸素(O2)を放出。ATP/NADPHエネルギーを蓄積。",
+                        summary: "光合成の第一段階は光を用いたエネルギー創出反応。"
+                    },
+                    {
+                        cues: "暗反応（カルビン回路）は？",
+                        body: "■ 2. カルビン回路 (ストロマ)\n二酸化炭素(CO2)を固定し、有機化合物（糖など）を合成。",
+                        summary: "エネルギーを使って炭水化物を合成する第二段階。"
+                    },
+                    {
+                        cues: "",
+                        body: "",
+                        summary: ""
+                    }
+                ]
+            }
+        ];
+
+        // 起動時にローカルストレージからデータをロード
+        window.onload = function() {
+            // 自動日付入力の処理 (常に本日日付を美しく取得表示)
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('autoDateLabel').innerText = `${yyyy}年${mm}月${dd}日`;
+
+            const stored = localStorage.getItem('cornell_notes_db_26sla_v2');
+            if (stored) {
+                notesDatabase = JSON.parse(stored);
+            } else {
+                notesDatabase = sampleNotes;
+                localStorage.setItem('cornell_notes_db_26sla_v2', JSON.stringify(notesDatabase));
+            }
+
+            updateTeacherBadge();
+            
+            // パスワード入力用キーイベント
+            document.getElementById('pwInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') handleAccessSubmit();
+            });
+            document.getElementById('teacherUnlockPw').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') verifyTeacherUnlock();
+            });
+
+            // 起動時に学籍番号ポートフォリオを同期
+            handleStudentIdInput();
+        };
+
+        // ロック画面のパスワード検証
+        function handleAccessSubmit() {
+            const valInput = document.getElementById('pwInput').value.trim().toLowerCase();
+            const errorLabel = document.getElementById('pwError');
+
+            if (valInput === PASSPORTS.student || valInput === "cornell2026") {
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                switchToStudentView();
+                showToast("🔐 学生ログイン認証に成功しました。", "success");
+            } else if (valInput === PASSPORTS.teacher || valInput === "teacher999") {
+                isTeacherAuthenticated = true;
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                switchToTeacherView();
+                showToast("🔑 指導者ログイン認証に成功しました。", "success");
+            } else {
+                errorLabel.classList.remove('hidden');
+                document.getElementById('pwInput').value = "";
+                document.getElementById('pwInput').focus();
+            }
+        }
+
+        // ビュー制御：学生エディタ
+        function switchToStudentView() {
+            document.getElementById('studentView').classList.remove('hidden');
+            document.getElementById('teacherView').classList.add('hidden');
+
+            const tabS = document.getElementById('tabStudent');
+            const tabT = document.getElementById('tabTeacher');
+
+            tabS.className = "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-white text-slate-900 shadow-xs";
+            tabT.className = "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 text-slate-500 hover:text-slate-900";
+            
+            handleStudentIdInput(); // ポートフォリオ再同期
+        }
+
+        // 指導者ダッシュボードの表示試行
+        function trySwitchToTeacherView() {
+            if (isTeacherAuthenticated) {
+                switchToTeacherView();
+            } else {
+                document.getElementById('teacherUnlockPw').value = "";
+                document.getElementById('teacherUnlockModal').classList.remove('hidden');
+                document.getElementById('teacherUnlockPw').focus();
+            }
+        }
+
+        // 指導者解除キー検証
+        function verifyTeacherUnlock() {
+            const pwVal = document.getElementById('teacherUnlockPw').value.trim().toLowerCase();
+            if (pwVal === PASSPORTS.teacher || pwVal === "teacher999") {
+                isTeacherAuthenticated = true;
+                closeTeacherUnlockModal();
+                switchToTeacherView();
+                showToast("指導者ダッシュボードのプロテクトを解除しました。", "success");
+            } else {
+                showToast("キーコードが正しくありません。", "error");
+                document.getElementById('teacherUnlockPw').value = "";
+                document.getElementById('teacherUnlockPw').focus();
+            }
+        }
+
+        function closeTeacherUnlockModal() {
+            document.getElementById('teacherUnlockModal').classList.add('hidden');
+        }
+
+        // ビュー制御：指導者ダッシュボード
+        function switchToTeacherView() {
+            document.getElementById('studentView').classList.add('hidden');
+            document.getElementById('teacherView').classList.remove('hidden');
+
+            const tabS = document.getElementById('tabStudent');
+            const tabT = document.getElementById('tabTeacher');
+
+            tabS.className = "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 text-slate-500 hover:text-slate-900";
+            tabT.className = "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-white text-slate-900 shadow-xs";
+
+            renderDashboardStats();
+            renderNotesTable();
+            renderHeatmap();
+        }
+
+        // 3ページ複数エディタデータの同期切替処理
+        function switchEditorPage(pageIdx) {
+            // 1. 現在のエディタ文字データをメモリ退避
+            pagesData[activePageIdx].cues = document.getElementById('cuesArea').value;
+            pagesData[activePageIdx].body = document.getElementById('bodyArea').value;
+            pagesData[activePageIdx].summary = document.getElementById('summaryArea').value;
+
+            // 2. インデックス更新
+            activePageIdx = pageIdx;
+
+            // 3. メモリのデータをエディタエリアに復元
+            document.getElementById('cuesArea').value = pagesData[activePageIdx].cues;
+            document.getElementById('bodyArea').value = pagesData[activePageIdx].body;
+            document.getElementById('summaryArea').value = pagesData[activePageIdx].summary;
+
+            // 4. タブのCSS表示を切り替え
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`btnPage${i}`);
+                if (i === pageIdx) {
+                    btn.className = "px-4 py-2 text-xs font-bold rounded-md bg-white text-slate-900 shadow-xs transition-all";
+                } else {
+                    btn.className = "px-4 py-2 text-xs font-bold rounded-md text-slate-500 hover:text-slate-900 transition-all";
+                }
+            }
+
+            // 5. バッジ文言切り替え
+            document.getElementById('pageBadge').innerText = `${activePageIdx + 1} / 3 ページ目を編集中`;
+            updateCharCount();
+        }
+
+        // 学生：学籍番号入力時のポートフォリオ動的処理
+        function handleStudentIdInput() {
+            const studentId = document.getElementById('studentIdInput').value.trim();
+            const placeholder = document.getElementById('portfolioPlaceholder');
+            const content = document.getElementById('portfolioContent');
+            const badge = document.getElementById('studentPortfolioBadge');
+
+            if (!studentId) {
+                placeholder.classList.remove('hidden');
+                content.classList.add('hidden');
+                badge.innerText = "履歴: 未検索";
+                return;
+            }
+
+            // 学籍番号でデータベースから合致する提出履歴をフィルタリング
+            const matchNotes = notesDatabase.filter(n => n.studentId.trim().toLowerCase() === studentId.toLowerCase());
+
+            placeholder.classList.add('hidden');
+            content.classList.remove('hidden');
+            badge.innerText = `提出件数: ${matchNotes.length} 件`;
+
+            // ポートフォリオ各統計
+            document.getElementById('portfolioCount').innerText = `${matchNotes.length} 回`;
+            
+            // 全ページのトータル文字数を合算
+            let totalChars = 0;
+            matchNotes.forEach(n => {
+                n.pages.forEach(p => {
+                    totalChars += p.body.length;
+                });
+            });
+            document.getElementById('portfolioChars').innerText = `${totalChars} 字`;
+
+            if (matchNotes.length > 0) {
+                document.getElementById('portfolioLastDate').innerText = matchNotes[0].timestamp;
+            } else {
+                document.getElementById('portfolioLastDate').innerText = "-";
+            }
+
+            // ポートフォリオの履歴一覧をカード描画
+            const cardList = document.getElementById('portfolioCardList');
+            cardList.innerHTML = "";
+
+            if (matchNotes.length === 0) {
+                cardList.innerHTML = `<p class="text-xs text-slate-400 py-4 col-span-2">提出されたノート履歴がまだありません。最初の提出を行うと自動反映されます。</p>`;
+                return;
+            }
+
+            matchNotes.forEach((n, idx) => {
+                const totalPagesWritten = n.pages.filter(p => p.body.trim().length > 0).length;
+                const card = document.createElement('div');
+                card.className = "bg-slate-50/50 p-4 rounded-2xl border border-slate-150 flex flex-col justify-between hover:bg-slate-50 transition-all shadow-2xs";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[9px] bg-blue-100 text-blue-700 font-extrabold px-2 py-0.5 rounded">${n.timestamp.split(' ')[0]} 提出</span>
+                            <span class="text-[10px] text-slate-400 font-bold"><i class="fa-solid fa-copy"></i> ${totalPagesWritten}/3 ページ</span>
+                        </div>
+                        <h5 class="text-xs font-bold text-slate-800 line-clamp-1 mb-1">${n.topic}</h5>
+                        <p class="text-[10px] text-slate-400 font-semibold italic">要約: ${n.pages[0].summary ? n.pages[0].summary.substring(0, 30) + "..." : "記述なし"}</p>
+                    </div>
+                    <button onclick="viewNoteDetails('${n.id}')" class="mt-4 bg-white text-slate-700 border border-slate-200 font-bold text-[9px] px-3 py-1.5 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all self-end">
+                        プレビュー
+                    </button>
+                `;
+                cardList.appendChild(card);
+            });
+        }
+
+        // 指導者：ダッシュボード統計カード更新
+        function renderDashboardStats() {
+            document.getElementById('statTotalCount').innerText = notesDatabase.length;
+
+            const uniqueIdSet = new Set(notesDatabase.map(n => n.studentId.trim()));
+            document.getElementById('statUniqueUsers').innerText = uniqueIdSet.size;
+
+            if (notesDatabase.length > 0) {
+                let totalChars = 0;
+                notesDatabase.forEach(n => {
+                    n.pages.forEach(p => {
+                        totalChars += p.body.length;
+                    });
+                });
+                document.getElementById('statAvgChars').innerText = Math.round(totalChars / notesDatabase.length);
+            } else {
+                document.getElementById('statAvgChars').innerText = 0;
+            }
+
+            updateTeacherBadge();
+        }
+
+        // 指導者：クラス提出ヒートマップのレンダリング (過去30日間)
+        function renderHeatmap() {
+            const grid = document.getElementById('heatmapGrid');
+            grid.innerHTML = "";
+
+            // 過去30日間の日付配列を作成
+            const today = new Date();
+            const dateMap = {};
+
+            // 提出データから日付カウントをマップ化
+            notesDatabase.forEach(n => {
+                // n.timestamp format: "2026/05/20 10:15:33"
+                if (n.timestamp) {
+                    const datePart = n.timestamp.split(' ')[0]; // "2026/05/20"
+                    dateMap[datePart] = (dateMap[datePart] || 0) + 1;
+                }
+            });
+
+            // 過去30日分のセルを構築
+            for (let i = 29; i >= 0; i--) {
+                const targetDate = new Date(today);
+                targetDate.setDate(today.getDate() - i);
+                
+                const yyyy = targetDate.getFullYear();
+                const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+                const dd = String(targetDate.getDate()).padStart(2, '0');
+                const formatKey = `${yyyy}/${mm}/${dd}`;
+
+                const count = dateMap[formatKey] || 0;
+                let colorClass = "bg-slate-200"; // 提出なし
+
+                if (count > 0 && count <= 2) colorClass = "bg-emerald-200 text-emerald-800";
+                else if (count > 2 && count <= 5) colorClass = "bg-emerald-400 text-white";
+                else if (count > 5) colorClass = "bg-emerald-600 text-white";
+
+                const cell = document.createElement('div');
+                cell.className = `heatmap-cell w-8 h-8 rounded-lg flex items-center justify-center text-[9px] font-bold shadow-2xs ${colorClass}`;
+                cell.title = `${formatKey}: 提出 ${count} 件`;
+                cell.innerText = dd; // 日にちをセルに小さく配置
+                grid.appendChild(cell);
+            }
+        }
+
+        // タブの記章バッジを更新
+        function updateTeacherBadge() {
+            document.getElementById('badgeCount').innerText = notesDatabase.length;
+        }
+
+        // テーブル台帳データ描画
+        function renderNotesTable() {
+            const tBody = document.getElementById('tableBody');
+            const query = document.getElementById('searchBar').value.trim().toLowerCase();
+            tBody.innerHTML = "";
+
+            const filtered = notesDatabase.filter(n => {
+                return n.studentName.toLowerCase().includes(query) ||
+                       n.studentId.toLowerCase().includes(query) ||
+                       n.topic.toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                tBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">提出ログが見つかりませんでした。</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(n => {
+                let totalChars = 0;
+                n.pages.forEach(p => { totalChars += p.body.length; });
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4 pl-6 text-slate-400 font-mono text-[11px]">${n.timestamp}</td>
+                    <td class="p-4 font-mono font-bold text-blue-600">${n.studentId}</td>
+                    <td class="p-4 font-bold text-slate-800">${n.studentName}</td>
+                    <td class="p-4 font-medium text-slate-700 max-w-xs truncate" title="${n.topic}">${n.topic}</td>
+                    <td class="p-4 text-center text-slate-500 font-mono text-[11px]">${totalChars}字</td>
+                    <td class="p-4 text-right pr-6">
+                        <button onclick="viewNoteDetails('${n.id}')" class="bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-bold text-[10px] px-3.5 py-2 rounded-xl transition-all">
+                            詳細プレビュー
+                        </button>
+                    </td>
+                `;
+                tBody.appendChild(tr);
+            });
+        }
+
+        // ノートプレビューの呼び出し (モーダル起動)
+        function viewNoteDetails(noteId) {
+            selectedNoteForModal = notesDatabase.find(n => n.id === noteId);
+            if (!selectedNoteForModal) return;
+
+            document.getElementById('viewModalTopic').innerText = selectedNoteForModal.topic;
+            document.getElementById('viewModalMeta').innerText = `学籍番号: ${selectedNoteForModal.studentId}  |  氏名: ${selectedNoteForModal.studentName}  |  提出日: ${selectedNoteForModal.timestamp}`;
+
+            // モーダル内のページタブも0に初期化
+            switchViewerModalPage(0);
+
+            document.getElementById('noteViewerModal').classList.remove('hidden');
+        }
+
+        // プレビューモーダル内でのページ切り替え
+        function switchViewerModalPage(pageIdx) {
+            if (!selectedNoteForModal) return;
+            modalActivePageIdx = pageIdx;
+
+            const page = selectedNoteForModal.pages[pageIdx] || { cues: "", body: "", summary: "" };
+
+            document.getElementById('viewModalCues').innerText = page.cues || "(このページは未記入です)";
+            document.getElementById('viewModalBody').innerText = page.body || "(このページは未記入です)";
+            document.getElementById('viewModalSummary').innerText = page.summary || "(このページは未記入です)";
+
+            // モーダル用タブのクラス切り替え
+            for (let i = 0; i < 3; i++) {
+                const tab = document.getElementById(`modalPageTab${i}`);
+                if (i === pageIdx) {
+                    tab.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow-xs";
+                } else {
+                    tab.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-900";
+                }
+            }
+        }
+
+        function closeNoteViewerModal() {
+            document.getElementById('noteViewerModal').classList.add('hidden');
+        }
+
+        // エディタからのノート提出処理
+        function handleNoteSubmit() {
+            // 現在アクティブなエディタの入力データを最終退避
+            pagesData[activePageIdx].cues = document.getElementById('cuesArea').value;
+            pagesData[activePageIdx].body = document.getElementById('bodyArea').value;
+            pagesData[activePageIdx].summary = document.getElementById('summaryArea').value;
+
+            const topic = document.getElementById('topicInput').value.trim();
+            const sId = document.getElementById('studentIdInput').value.trim();
+            const sName = document.getElementById('studentNameInput').value.trim();
+
+            // 最低限「1ページ目の本文」が入力されているかチェック
+            if (!topic || !sId || !sName) {
+                showToast("⚠️ 講義テーマ、学籍番号、氏名は必須です。", "error");
+                return;
+            }
+
+            if (pagesData[0].body.trim().length === 0 && pagesData[1].body.trim().length === 0 && pagesData[2].body.trim().length === 0) {
+                showToast("⚠️ 少なくとも1つのページにノート本文を入力してください。", "error");
+                return;
+            }
+
+            const now = new Date();
+            const timestampStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            const dateStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+
+            // 新規データ配列を定義 (pagesを含む3ページ対応形式)
+            const newNoteItem = {
+                id: "note_" + Date.now() + "_" + Math.floor(Math.random()*1000),
+                timestamp: timestampStr,
+                dateStr: dateStr,
+                topic: topic,
+                studentId: sId,
+                studentName: sName,
+                pages: JSON.parse(JSON.stringify(pagesData)) // ディープコピーで3ページ分確保
+            };
+
+            notesDatabase.unshift(newNoteItem);
+            localStorage.setItem('cornell_notes_db_26sla_v2', JSON.stringify(notesDatabase));
+
+            showToast("🎉 3ページ対応ノートを正常に提出しました！ポートフォリオに反映されました。", "success");
+            
+            // 入力データのクリア
+            pagesData = [
+                { cues: "", body: "", summary: "" },
+                { cues: "", body: "", summary: "" },
+                { cues: "", body: "", summary: "" }
+            ];
+            document.getElementById('topicInput').value = "";
+            
+            // 1ページ目の表示に強制リセット
+            switchEditorPage(0);
+
+            // 学生用ポートフォリオと指導者ビューの即時同期
+            handleStudentIdInput();
+            updateTeacherBadge();
+        }
+
+        // 現在のアクティブページフォーム全削除
+        function clearEditor() {
+            document.getElementById('cuesArea').value = "";
+            document.getElementById('bodyArea').value = "";
+            document.getElementById('summaryArea').value = "";
+            pagesData[activePageIdx] = { cues: "", body: "", summary: "" };
+            updateCharCount();
+            showToast("編集中の現在のページをクリアしました。");
+        }
+
+        // 文字数カウンター
+        function updateCharCount() {
+            const count = document.getElementById('bodyArea').value.length;
+            document.getElementById('charCountLabel').innerText = `文字数: ${count}字`;
+        }
+
+        // アクティブリコール（目隠し）
+        function toggleActiveRecall() {
+            const btn = document.getElementById('recallToggleBtn');
+            const cuesText = document.getElementById('cuesArea');
+            const overlay = document.getElementById('recallOverlay');
+
+            isRecallModeActive = !isRecallModeActive;
+
+            if (isRecallModeActive) {
+                btn.className = "flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-amber-500/10";
+                btn.querySelector('span').innerText = "暗記目隠しモード: ON";
+                
+                cuesText.classList.add('recall-blurred');
+                overlay.classList.remove('hidden');
+                
+                showToast("📖 目隠しモードがONになりました。キーワードをクリックして確認できます。", "success");
+            } else {
+                btn.className = "flex items-center gap-2 bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all";
+                btn.querySelector('span').innerText = "暗記目隠しモード: OFF";
+                
+                cuesText.classList.remove('recall-blurred', 'recall-revealed');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('cuesArea').addEventListener('click', function() {
+            if (isRecallModeActive) {
+                this.classList.toggle('recall-revealed');
+            }
+        });
+
+        // CSVエクスポート (Excel・3ページデータ連動展開)
+        function exportToCSV() {
+            if (notesDatabase.length === 0) {
+                showToast("データが存在しないため出力できません。", "error");
+                return;
+            }
+
+            let csv = "\uFEFF"; // BOM追加
+            csv += "提出日時,学籍番号,氏名,講義テーマ / トピック,P1キーワード,P1本文,P1要約,P2キーワード,P2本文,P2要約,P3キーワード,P3本文,P3要約\r\n";
+
+            notesDatabase.forEach(n => {
+                const row = [
+                    n.timestamp,
+                    n.studentId,
+                    n.studentName,
+                    n.topic,
+                    (n.pages[0]?.cues || "").replace(/"/g, '""'),
+                    (n.pages[0]?.body || "").replace(/"/g, '""'),
+                    (n.pages[0]?.summary || "").replace(/"/g, '""'),
+                    (n.pages[1]?.cues || "").replace(/"/g, '""'),
+                    (n.pages[1]?.body || "").replace(/"/g, '""'),
+                    (n.pages[1]?.summary || "").replace(/"/g, '""'),
+                    (n.pages[2]?.cues || "").replace(/"/g, '""'),
+                    (n.pages[2]?.body || "").replace(/"/g, '""'),
+                    (n.pages[2]?.summary || "").replace(/"/g, '""')
+                ].map(str => `"${str}"`).join(",");
+                csv += row + "\r\n";
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", `26SLA_Seminar_Notes_3Pages_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("📥 Excel対応3ページCSVファイルをダウンロードしました。", "success");
+        }
+
+        // JSONエクスポート
+        function exportToJSON() {
+            if (notesDatabase.length === 0) {
+                showToast("データが存在しないため出力できません。", "error");
+                return;
+            }
+
+            const jsonStr = JSON.stringify(notesDatabase, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", `26SLA_Seminar_Notes_3Pages_${Date.now()}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("📥 JSONファイルをダウンロードしました。", "success");
+        }
+
+        // システム初期化
+        function triggerResetDatabase() {
+            if (confirm("⚠️ 警告：これまでに提出されたすべてのログデータを初期状態に戻しますか？(追加したものは全て消去されます)")) {
+                notesDatabase = sampleNotes;
+                localStorage.setItem('cornell_notes_db_26sla_v2', JSON.stringify(notesDatabase));
+                renderDashboardStats();
+                renderNotesTable();
+                renderHeatmap();
+                handleStudentIdInput();
+                showToast("データベースを初期化しました。");
+            }
+        }
+
+        // トースト通知表示
+        function showToast(message, type = "success") {
+            const toastEl = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = message;
+
+            if (type === "success") {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-500 text-sm";
+            } else if (type === "error") {
+                toastIcon.className = "fa-solid fa-circle-exclamation text-rose-500 text-sm";
+            } else {
+                toastIcon.className = "fa-solid fa-bell text-blue-500 text-sm";
+            }
+
+            toastEl.classList.remove('translate-y-20', 'opacity-0');
+            toastEl.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toastEl.classList.remove('translate-y-0', 'opacity-100');
+                toastEl.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
